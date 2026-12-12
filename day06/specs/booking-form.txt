@@ -1,0 +1,10 @@
+Campsite booking form:
+- Guest name: required, max 80 characters
+- Email: required, valid email
+- Arrival date: required, not in the past
+- Nights: required, 1 to 14
+- Pitch type: select of Tent, Caravan, Motorhome
+- Electric hook-up: checkbox, only allowed for Caravan or Motorhome (disable and clear it for Tent)
+- Dogs: 0 to 2
+- Live price estimate: Tent £32/night, Caravan/Motorhome £40/night, electric +£5/night, +£2.50 per dog per night
+- Submit button disabled until the form is valid
