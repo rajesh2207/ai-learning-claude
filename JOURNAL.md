@@ -40,5 +40,12 @@
 - Haiku code review of Day5: 6 good findings, 1 wrong (said its own model id may not exist), 1 half right (SDK already retries).
 - Generated code (mine too) isn't done intil it compiles: fixed a tuple-name bug and an --out file bug.
 
+## Day 07 - Claude in ASP.NET Core: DI, config, secrets (16th Dec 2026)
+- Minimal API POST /enquiries/classify: singletone AnthropocClient,  IEnquiryClassifier interface, options pattern, structured output.
+- Result: PAYMENT_ISSUE / HIGH, 384 in / 31 out tokens, ~$0.00005 per email (~$0.50 per 10k); schema adds fixed input overhead.
+- Key in user-secrets (never appsettings.json); ValidateOnStart failed fast at startup when the key was removed.
+- Empty email -> 400 before any Claude call: validate input first to protect cost and abuse.
+- Does it need AI? keyword rules for clear-cut cases, Claude for messy/multilingual/sarcastic emails; hybrid wins.
+
 
 

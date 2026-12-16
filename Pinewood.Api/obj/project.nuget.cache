@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "Cmr/Tqx8xuE=",
+  "success": true,
+  "projectFilePath": "C:\\ai-learning\\Pinewood.Api\\Pinewood.Api.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\rajes\\.nuget\\packages\\anthropic\\13.21.0\\anthropic.13.21.0.nupkg.sha512",
+    "C:\\Users\\rajes\\.nuget\\packages\\microsoft.extensions.ai.abstractions\\10.5.1\\microsoft.extensions.ai.abstractions.10.5.1.nupkg.sha512"
+  ],
+  "logs": []
+}
