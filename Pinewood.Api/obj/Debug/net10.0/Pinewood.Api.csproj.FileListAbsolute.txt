@@ -31,3 +31,5 @@ C:\ai-learning\Pinewood.Api\obj\Debug\net10.0\refint\Pinewood.Api.dll
 C:\ai-learning\Pinewood.Api\obj\Debug\net10.0\Pinewood.Api.pdb
 C:\ai-learning\Pinewood.Api\obj\Debug\net10.0\Pinewood.Api.genruntimeconfig.cache
 C:\ai-learning\Pinewood.Api\obj\Debug\net10.0\ref\Pinewood.Api.dll
+C:\ai-learning\Pinewood.Api\bin\Debug\net10.0\Pinewood.Api.staticwebassets.runtime.json
+C:\ai-learning\Pinewood.Api\obj\Debug\net10.0\compressed\39zgr89c9v-{0}-aiautpb5te-aiautpb5te.gz

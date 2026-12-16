@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<body style="font-family: sans-serif; max-width: 700px; margin: 40px auto">
+  <h2>Pinewood assistant</h2>
+  <textarea id="q" rows="3" style="width: 100%">What should I pack for a 3-night tent stay in the Lake District in October?</textarea>
+  <button id="go">Ask</button>
+  <pre id="out" style="white-space: pre-wrap; font-family: inherit"></pre>
+  <p id="stats" style="color: gray"></p>
+  <script>
+    go.onclick = async () => {
+      out.textContent = ''; stats.textContent = '';
+      const res = await fetch('/chat/stream', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: q.value })
+      });
+      const reader = res.body.getReader(), dec = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n\n')) >= 0) {
+          const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+          const evt = chunk.match(/^event: (.*)$/m)?.[1];
+          const data = JSON.parse(chunk.match(/^data: (.*)$/m)[1]);
+          if (evt === 'text') out.textContent += data.text;
+          if (evt === 'done') stats.textContent =
+            `First token ${data.firstTokenMs} ms · total ${data.totalMs} ms · ${data.inputTokens} in / ${data.outputTokens} out · ${data.stopReason}`;
+        }
+      }
+    };
+  </script>
+</body>
+</html>

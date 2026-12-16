@@ -47,5 +47,13 @@
 - Empty email -> 400 before any Claude call: validate input first to protect cost and abuse.
 - Does it need AI? keyword rules for clear-cut cases, Claude for messy/multilingual/sarcastic emails; hybrid wins.
 
+## Day 08 - Streaming with SSE (16th Dec 2026)
+- Added POST '/chat/stream' (Server sent events) + a test page; text appears token by token.
+- Haiku: first token in 0.7-1.5 s, full answer in 3.4-3.9s, so users wait ~65% less before seeing something.
+- Some 107-token question gave 509-559 output tokens across runs; non-determinism again.
+- "Under 200 words" still produced !400-550 out tokens: word limits are soft, and hidden thinking counts as output.
+- Cancellation token stops the stream when the user leaves, so no tokens are billed for unread text.
+
+
 
 

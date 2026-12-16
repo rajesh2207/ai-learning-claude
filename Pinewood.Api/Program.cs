@@ -19,6 +19,9 @@ builder.Services.AddScoped<IEnquiryClassifier, ClaudeEnquiryClassifier>();
 
 var app = builder.Build();
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapGet("/health",()=> Results.Ok("Ok"));
 
 app.MapPost("/enquiries/classify",async (ClassifyRequest req,IEnquiryClassifier classifier,CancellationToken ct) =>
@@ -31,6 +34,64 @@ app.MapPost("/enquiries/classify",async (ClassifyRequest req,IEnquiryClassifier 
     return Results.Ok(await classifier.ClassifyAsync(req.Email, ct));
 });
 
+app.MapPost("/chat/stream", async (ChatRequest req, AnthropicClient client, IOptions<ClaudeOptions> options,
+                                   HttpContext http, ILogger<Program> logger, CancellationToken ct) =>
+{
+    if (string.IsNullOrWhiteSpace(req.Message) || req.Message.Length > 2000)
+    {
+        http.Response.StatusCode = 400;
+        return;
+    }
+
+    http.Response.ContentType = "text/event-stream";
+    http.Response.Headers.CacheControl = "no-cache";
+
+    async Task Send(string evt, object data)
+    {
+        await http.Response.WriteAsync($"event: {evt}\ndata: {JsonSerializer.Serialize(data)}\n\n", ct);
+        await http.Response.Body.FlushAsync(ct);
+    }
+
+    var sw = Stopwatch.StartNew();
+    long inTok = 0, outTok = 0, firstTokenMs = 0;
+    string stop = "";
+
+    try
+    {
+        var p = new MessageCreateParams
+        {
+            Model = options.Value.Model,
+            MaxTokens = 2000,
+            OutputConfig = new OutputConfig { Effort = Effort.Low },
+            System = "You are the friendly assistant for Pinewood Valley Campsite in the Lake District. Answer in under 200 words.",
+            Messages = [new UserMessageParam { Content = req.Message }],
+        };
+
+        await foreach (var ev in client.Messages.CreateStreaming(p, ct))
+        {
+            if (ev.TryPickStart(out var start))
+                inTok = start.Message.Usage.InputTokens;
+            else if (ev.TryPickContentBlockDelta(out var d) && d.Delta.TryPickText(out var t))
+            {
+                if (firstTokenMs == 0) firstTokenMs = sw.ElapsedMilliseconds;
+                await Send("text", new { text = t.Text });
+            }
+            else if (ev.TryPickDelta(out var md))
+            {
+                outTok = md.Usage.OutputTokens;
+                stop = $"{md.Delta.StopReason}";
+            }
+        }
+
+        await Send("done", new { firstTokenMs, totalMs = sw.ElapsedMilliseconds, inputTokens = inTok, outputTokens = outTok, stopReason = stop });
+        logger.LogInformation("Chat streamed: TTFT {Ttft} ms, total {Total} ms, {In}/{Out} tokens", firstTokenMs, sw.ElapsedMilliseconds, inTok, outTok);
+    }
+    catch (OperationCanceledException)
+    {
+        logger.LogWarning("Client disconnected after {Ms} ms; stream cancelled (no more tokens billed)", sw.ElapsedMilliseconds);
+    }
+});
+
 app.Run();
 
 // ---------- Types ----------
@@ -40,10 +101,11 @@ public sealed class ClaudeOptions
     [Required] public string Model { get; set; } = "";
     [Range(100, 16000)] public int MaxTokens { get; set; } = 500;
 }
-
 public record ClassifyRequest(string Email);
 public record ClassifyResult(string Category, string Urgency, string Model, long InputTokens, long OutputTokens, long Ms);
 record Triage(string Category, string Urgency);
+
+record ChatRequest(string Message);
 
 public interface IEnquiryClassifier
 {

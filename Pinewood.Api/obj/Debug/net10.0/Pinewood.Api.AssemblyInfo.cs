@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Pinewood.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+069fc977b407421e9daeec23bee83ddb455efa74")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ef3a3d508aa4b4a11e908f7164f92d53bcf7c9c2")]
 [assembly: System.Reflection.AssemblyProductAttribute("Pinewood.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Pinewood.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
